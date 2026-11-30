@@ -30,6 +30,11 @@ def create_app(settings: Settings | None = None, **service_overrides) -> FastAPI
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         svc = await build_services(settings, **service_overrides)
+        if settings.seed_on_startup:
+            from eip.seed import seed_into
+
+            await seed_into(svc, settings, verbose=False)
+            log.info("demo_data_ready")
         app.state.services = svc
         app.state.query_service = QueryService(svc)
 

@@ -197,6 +197,22 @@ docker compose run --rm api eip-seed
 
 This runs Postgres, the API, the MCP server and Jaeger. Traces are at http://localhost:16686.
 
+### Deploy to Render (free)
+
+`render.yaml` defines a **free** web service (Docker) and a **free** Postgres database.
+
+1. Push this repo to GitHub.
+2. In the [Render dashboard](https://dashboard.render.com), choose **New → Blueprint** and select the repo.
+3. When prompted, paste your `OPENAI_API_KEY`. Render generates the JWT secret and the encryption key itself.
+4. Click **Apply**. The first build takes a few minutes. Demo users and documents are seeded automatically on startup.
+
+The free plan has some limits:
+- **Memory.** The plan has 512 MB of RAM, so the blueprint keeps the embedding model but turns off the cross-encoder reranker (measured Recall@1 0.97 vs 1.00) and embeds in small batches. The measured peak is about 350 MB.
+- **Sleep.** The service sleeps after 15 minutes idle. The first request after that takes about a minute.
+- **Restarts.** Pending approvals and the semantic cache live in memory, so they reset on restart.
+- **Database expiry.** Render deletes free Postgres databases after 30 days. Recreate it from the dashboard, and the app re-seeds itself.
+- **LLM spend.** Each user gets 20 questions per UTC day (`EIP_DAILY_QUERY_LIMIT_PER_USER`). The demo accounts are shared, so this also caps total daily spend. Also set a monthly budget in your OpenAI account.
+
 ---
 
 ## Models and cost controls

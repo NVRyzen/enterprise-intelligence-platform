@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from pathlib import PurePath
 from typing import Any
 
@@ -255,6 +256,25 @@ async def query(
     qs: QueryService = Depends(get_query_service),
 ) -> dict[str, Any]:
     require(p, Permission.QUERY)
+    limit = qs.svc.settings.daily_query_limit_per_user
+    if limit:
+        midnight = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+        async with qs.svc.db.session() as s:
+            used = (
+                await s.execute(
+                    select(func.count()).where(
+                        AuditLog.tenant_id == p.tenant_id,
+                        AuditLog.actor == p.user_id,
+                        AuditLog.action == "query",
+                        AuditLog.created_at >= midnight,
+                    )
+                )
+            ).scalar_one()
+        if used >= limit:
+            raise HTTPException(
+                status.HTTP_429_TOO_MANY_REQUESTS,
+                f"Daily limit of {limit} questions reached; try again tomorrow (UTC).",
+            )
     allowed = {"document_ids", "tags_any", "departments", "title_contains"}
     if body.filters and set(body.filters) - allowed:
         raise HTTPException(422, f"Unknown filters: {sorted(set(body.filters) - allowed)}")
@@ -456,6 +476,17 @@ async def health(svc: Services = Depends(get_services)) -> dict[str, Any]:
         "llm_provider": st.llm_provider,
         "models": models,
         "web_search_enabled": st.research_web_search_enabled,
+        "demo": (
+            {
+                "users": ["bob", "carol", "alice", "dave", "erin", "zara"],
+                # The password is only revealed while it is the public dev default.
+                "password": st.demo_password.get_secret_value()
+                if st.demo_password_is_default
+                else None,
+            }
+            if st.show_demo_logins
+            else None
+        ),
         "index": svc.index.stats(),
         "cache": svc.cache.stats(),
     }

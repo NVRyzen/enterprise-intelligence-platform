@@ -10,6 +10,7 @@ from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _INSECURE_DEFAULT = "dev-insecure-change-me"
+_DEMO_DEFAULT = "ChangeMe!123"
 
 
 class Settings(BaseSettings):
@@ -54,6 +55,9 @@ class Settings(BaseSettings):
     # --- Retrieval -----------------------------------------------------------
     embedding_provider: Literal["fastembed", "hash"] = "fastembed"
     embedding_model: str = "BAAI/bge-small-en-v1.5"
+    # Lower these on small instances (e.g. 8 / 1 on a 512 MB host) to cap peak memory.
+    embedding_batch_size: int = 32
+    embedding_threads: int | None = None
     reranker_provider: Literal["cross_encoder", "none"] = "cross_encoder"
     reranker_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"
     retrieval_top_k: int = 5
@@ -82,9 +86,32 @@ class Settings(BaseSettings):
     sql_row_limit: int = 200
     mcp_servers_config: Path | None = None  # JSON file describing external MCP servers
 
+    # --- Demo data / public deployment ------------------------------------------
+    # Seed demo tenants, users and documents at startup if missing (idempotent), and
+    # rebuild the per-tenant analytics DBs if their files are gone (ephemeral disks).
+    seed_on_startup: bool = False
+    demo_password: SecretStr = SecretStr(_DEMO_DEFAULT)
+    # Show the demo-account shortcuts on the login page (password shown only if default).
+    show_demo_logins: bool = True
+    # Per-user cap on /query calls per UTC day (0 = unlimited). Protects LLM spend.
+    daily_query_limit_per_user: int = 0
+
     # --- Observability -------------------------------------------------------
     otel_exporter_endpoint: str | None = None
     service_name: str = "enterprise-intelligence-platform"
+
+    @model_validator(mode="after")
+    def _normalize_database_url(self) -> Settings:
+        # Hosting providers (Render, Heroku, ...) hand out postgres:// URLs; use asyncpg.
+        url = self.database_url
+        for prefix in ("postgres://", "postgresql://"):
+            if url.startswith(prefix):
+                self.database_url = "postgresql+asyncpg://" + url[len(prefix) :]
+        return self
+
+    @property
+    def demo_password_is_default(self) -> bool:
+        return self.demo_password.get_secret_value() == _DEMO_DEFAULT
 
     @model_validator(mode="after")
     def _check_production_secrets(self) -> Settings:

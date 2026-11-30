@@ -25,13 +25,22 @@ class FieldCipher:
             ).digest()
             keys = [base64.urlsafe_b64encode(digest).decode()]
         # MultiFernet: first key encrypts, all keys decrypt -> supports key rotation.
-        self._fernet = MultiFernet([Fernet(k.encode()) for k in keys])
+        self._fernet = MultiFernet([_fernet(k) for k in keys])
 
     def encrypt(self, plaintext: str) -> str:
         return self._fernet.encrypt(plaintext.encode()).decode()
 
     def decrypt(self, token: str) -> str:
         return self._fernet.decrypt(token.encode()).decode()
+
+
+def _fernet(key: str) -> Fernet:
+    """A Fernet key as-is, or any other secret (e.g. a platform-generated random string)
+    stretched to a valid key with SHA-256."""
+    try:
+        return Fernet(key.encode())
+    except ValueError:
+        return Fernet(base64.urlsafe_b64encode(hashlib.sha256(key.encode()).digest()))
 
 
 def generate_key() -> str:

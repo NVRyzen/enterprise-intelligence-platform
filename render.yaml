@@ -1,0 +1,56 @@
+# Render Blueprint: free web service + free Postgres.
+# Deploy: Render dashboard -> New -> Blueprint -> select this repository.
+services:
+  - type: web
+    name: enterprise-intelligence-platform
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: EIP_ENV
+        value: prod
+      - key: EIP_DATABASE_URL
+        fromDatabase:
+          name: eip-db
+          property: connectionString
+      - key: EIP_JWT_SECRET
+        generateValue: true
+      - key: EIP_ENCRYPTION_KEY
+        generateValue: true
+
+      # LLM: you'll be asked for the key when creating the Blueprint.
+      - key: EIP_LLM_PROVIDER
+        value: openai
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: EIP_OPENAI_MODEL_PRIMARY
+        value: gpt-5
+      - key: EIP_OPENAI_MODEL_BALANCED
+        value: gpt-5-mini
+      - key: EIP_OPENAI_MODEL_FAST
+        value: gpt-5-nano
+      - key: EIP_RESEARCH_WEB_SEARCH_ENABLED
+        value: "true"
+
+      # Fit the free plan's 512 MB RAM: keep the embedding model, skip the
+      # cross-encoder reranker, and embed in small batches on one thread.
+      - key: EIP_RERANKER_PROVIDER
+        value: none
+      - key: EIP_EMBEDDING_BATCH_SIZE
+        value: "8"
+      - key: EIP_EMBEDDING_THREADS
+        value: "1"
+
+      # Public demo: seed demo users/docs on startup and cap LLM spend.
+      # Demo accounts are shared, so the per-user cap also bounds total daily usage.
+      - key: EIP_SEED_ON_STARTUP
+        value: "true"
+      - key: EIP_DAILY_QUERY_LIMIT_PER_USER
+        value: "20"
+
+databases:
+  - name: eip-db
+    plan: free
+    databaseName: eip
+    user: eip

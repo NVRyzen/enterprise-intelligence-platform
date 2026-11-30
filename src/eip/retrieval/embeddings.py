@@ -32,16 +32,19 @@ def _normalize(m: np.ndarray) -> np.ndarray:
 
 
 class FastEmbedEmbedder:
-    def __init__(self, model_name: str) -> None:
+    def __init__(self, model_name: str, batch_size: int = 32, threads: int | None = None) -> None:
         from fastembed import TextEmbedding
 
-        self._model = TextEmbedding(model_name=model_name)
+        self._model = TextEmbedding(model_name=model_name, threads=threads)
+        self._batch_size = batch_size
         self.dim = int(self._model.embedding_size)
 
     async def embed_passages(self, texts: list[str]) -> np.ndarray:
         if not texts:
             return np.zeros((0, self.dim), dtype=np.float32)
-        vecs = await asyncio.to_thread(lambda: list(self._model.passage_embed(texts)))
+        vecs = await asyncio.to_thread(
+            lambda: list(self._model.passage_embed(texts, batch_size=self._batch_size))
+        )
         return _normalize(np.vstack(vecs))
 
     async def embed_query(self, text: str) -> np.ndarray:
@@ -76,4 +79,8 @@ class HashEmbedder:
 def build_embedder(settings: Settings) -> Embedder:
     if settings.embedding_provider == "hash":
         return HashEmbedder()
-    return FastEmbedEmbedder(settings.embedding_model)
+    return FastEmbedEmbedder(
+        settings.embedding_model,
+        batch_size=settings.embedding_batch_size,
+        threads=settings.embedding_threads,
+    )
