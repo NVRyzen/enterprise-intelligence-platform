@@ -1,0 +1,63 @@
+[project]
+name = "enterprise-intelligence-platform"
+version = "0.1.0"
+description = "Multi-tenant Agentic RAG platform: hybrid retrieval, LangGraph multi-agent orchestration, MCP integrations, enterprise security and governance."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=2.14",
+    "langgraph>=1.2",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pydantic>=2.8",
+    "pydantic-settings>=2.4",
+    "python-dotenv>=1.0",
+    "openai>=1.60",
+    "sqlalchemy[asyncio]>=2.0",
+    "aiosqlite>=0.20",
+    "pyjwt>=2.9",
+    "bcrypt>=4.2",
+    "cryptography>=43",
+    "sqlglot>=25",
+    "numpy>=1.26",
+    "fastembed>=0.4",
+    "mcp>=2.0",
+    "pypdf>=5.0",
+    "beautifulsoup4>=4.12",
+    "python-multipart>=0.0.9",
+    "structlog>=24.1",
+    "opentelemetry-sdk>=1.27",
+    "opentelemetry-exporter-otlp>=1.27",
+    "opentelemetry-instrumentation-fastapi>=0.48b0",
+]
+
+[project.optional-dependencies]
+postgres = ["asyncpg>=0.29"]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "httpx>=0.27", "ruff>=0.6"]
+
+[project.scripts]
+eip-api = "eip.main:run"
+eip-mcp = "eip.mcp_integration.server:main"
+eip-eval = "eip.evaluation.run_eval:main"
+eip-seed = "eip.seed:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/eip"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["B008", "E501"]  # line length is handled by `ruff format`

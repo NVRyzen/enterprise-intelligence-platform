@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: eip
+      POSTGRES_PASSWORD: eip
+      POSTGRES_DB: eip
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eip"]
+      interval: 5s
+      retries: 10
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    ports: ["16686:16686"]  # tracing UI
+
+  api:
+    build: .
+    env_file: .env
+    environment:
+      EIP_DATABASE_URL: postgresql+asyncpg://eip:eip@postgres:5432/eip
+      EIP_OTEL_EXPORTER_ENDPOINT: http://jaeger:4317
+    volumes: [appdata:/app/data]
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  mcp:
+    build: .
+    env_file: .env
+    environment:
+      EIP_DATABASE_URL: postgresql+asyncpg://eip:eip@postgres:5432/eip
+    command: ["eip-mcp", "--transport", "streamable-http", "--host", "0.0.0.0", "--port", "8001"]
+    volumes: [appdata:/app/data]
+    ports: ["8001:8001"]
+    depends_on:
+      postgres: {condition: service_healthy}
+
+volumes:
+  pgdata:
+  appdata:

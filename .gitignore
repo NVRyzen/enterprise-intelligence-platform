@@ -7,20 +7,20 @@ venv/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+build/
+dist/
 
 # Env / secrets
 .env
 .env.*
 !.env.example
 
-# Node
-node_modules/
-
 # OS / editor
 .DS_Store
-.vscode/
 .idea/
 
-# Data / logs
+# Runtime data (sample docs and eval datasets ARE tracked)
+data/*.db
+data/analytics/
+data/eval/results/
 *.log
-data/

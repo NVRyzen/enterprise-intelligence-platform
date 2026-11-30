@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enterprise Intelligence</title>
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body>
+  <!-- ============================== LOGIN ============================== -->
+  <main id="login-view" class="login" hidden>
+    <form id="login-form" class="login-card" autocomplete="on">
+      <div class="brand"><span class="logo">◆</span> Enterprise Intelligence</div>
+      <p class="muted">Multi-agent knowledge assistant</p>
+      <label>Username <input name="username" required autocomplete="username" /></label>
+      <label>Password <input name="password" type="password" required autocomplete="current-password" /></label>
+      <button type="submit" class="primary">Sign in</button>
+      <p id="login-error" class="error" role="alert"></p>
+      <details class="demo">
+        <summary>Demo accounts</summary>
+        <p class="muted">Password for all: <code>ChangeMe!123</code></p>
+        <div class="demo-users">
+          <button type="button" data-user="bob">bob · analyst</button>
+          <button type="button" data-user="carol">carol · viewer</button>
+          <button type="button" data-user="alice">alice · admin</button>
+          <button type="button" data-user="dave">dave · compliance</button>
+          <button type="button" data-user="erin">erin · editor</button>
+          <button type="button" data-user="zara">zara · globex admin</button>
+        </div>
+      </details>
+    </form>
+  </main>
+
+  <!-- ============================== APP ============================== -->
+  <div id="app-view" class="app" hidden>
+    <header class="topbar">
+      <div class="brand"><span class="logo">◆</span> Enterprise Intelligence</div>
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="chat" aria-selected="true">Chat</button>
+        <button role="tab" data-tab="documents">Documents</button>
+        <button role="tab" data-tab="approvals" data-perm="approvals:review">
+          Approvals <span id="approval-count" class="pill" hidden></span>
+        </button>
+        <button role="tab" data-tab="usage" data-perm="usage:read">Usage</button>
+      </nav>
+      <div class="user">
+        <span id="user-label"></span>
+        <span id="provider-label" class="muted small"></span>
+        <button id="logout" class="ghost">Sign out</button>
+      </div>
+    </header>
+
+    <!-- Chat -->
+    <section id="tab-chat" class="tab-panel chat-layout">
+      <div class="chat">
+        <div id="messages" class="messages" aria-live="polite">
+          <div class="empty" id="chat-empty">
+            <h2>Ask about your company's knowledge</h2>
+            <p class="muted">Answers are grounded in documents, analytics data and (if enabled) the web — with verified citations.</p>
+            <div class="suggestions">
+              <button>What is the hotel limit in London, and who approves business class?</button>
+              <button>Compare Q3 revenue by region in the database with the board report</button>
+              <button>What should I do in the first 15 minutes of a SEV1 incident?</button>
+              <button>What is the current status of the EU AI Act GPAI obligations? Search the web.</button>
+            </div>
+          </div>
+        </div>
+        <form id="ask-form" class="composer">
+          <textarea id="question" rows="1" placeholder="Ask a question…" maxlength="4000" required></textarea>
+          <label class="toggle small muted" title="Reuse a verified answer for similar questions">
+            <input type="checkbox" id="use-cache" checked /> cache
+          </label>
+          <button type="submit" class="primary" id="ask-btn">Ask</button>
+        </form>
+      </div>
+      <aside class="inspector" id="inspector">
+        <div class="muted small">Select an answer to see its sources, agents, verification and cost.</div>
+      </aside>
+    </section>
+
+    <!-- Documents -->
+    <section id="tab-documents" class="tab-panel" hidden>
+      <div class="panel-head">
+        <h2>Documents</h2>
+        <button id="refresh-docs" class="ghost">Refresh</button>
+      </div>
+      <form id="upload-form" class="upload card" data-perm="documents:write">
+        <strong>Upload</strong>
+        <input type="file" name="file" required accept=".txt,.md,.markdown,.pdf,.html,.htm,.json,.csv" />
+        <input name="title" placeholder="Title (optional)" />
+        <select name="classification">
+          <option value="public">public</option>
+          <option value="internal" selected>internal</option>
+          <option value="confidential">confidential</option>
+          <option value="restricted">restricted</option>
+        </select>
+        <input name="department" placeholder="Department (optional)" />
+        <input name="tags" placeholder="tags, comma, separated" />
+        <button type="submit" class="primary">Upload</button>
+        <span id="upload-status" class="small muted"></span>
+      </form>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Title</th><th>Status</th><th>Classification</th><th>Department</th><th>Tags</th><th>PII found</th><th></th></tr></thead>
+          <tbody id="docs-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Approvals -->
+    <section id="tab-approvals" class="tab-panel" hidden>
+      <div class="panel-head">
+        <h2>Pending approvals</h2>
+        <button id="refresh-approvals" class="ghost">Refresh</button>
+      </div>
+      <div id="approvals-list" class="approvals"></div>
+    </section>
+
+    <!-- Usage -->
+    <section id="tab-usage" class="tab-panel" hidden>
+      <div class="panel-head">
+        <h2>Usage & cost</h2>
+        <button id="refresh-usage" class="ghost">Refresh</button>
+      </div>
+      <div id="usage-body"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

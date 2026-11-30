@@ -1,0 +1,30 @@
+{"id": "q01", "question": "How long must passwords be?", "relevant": [{"doc": "acme_security_policy.md", "evidence": "at least 14 characters"}]}
+{"id": "q02", "question": "Who needs hardware security keys?", "relevant": [{"doc": "acme_security_policy.md", "evidence": "FIDO2"}]}
+{"id": "q03", "question": "What are the four data classification levels?", "relevant": [{"doc": "acme_security_policy.md", "evidence": "Public, Internal, Confidential and Restricted"}]}
+{"id": "q04", "question": "What happens to laptops that haven't checked in for a month?", "relevant": [{"doc": "acme_security_policy.md", "evidence": "automatically quarantined"}]}
+{"id": "q05", "question": "How quickly are accounts disabled when someone leaves the company?", "relevant": [{"doc": "acme_security_policy.md", "evidence": "within 4 hours"}]}
+{"id": "q06", "question": "What do vendors handling confidential data need to provide before signing?", "relevant": [{"doc": "acme_security_policy.md", "evidence": "SOC 2 Type II"}]}
+{"id": "q07", "question": "What is the acknowledgement target for a SEV1?", "relevant": [{"doc": "acme_incident_runbook.md", "evidence": "5 minutes"}]}
+{"id": "q08", "question": "How often should the status page be updated during a major outage?", "relevant": [{"doc": "acme_incident_runbook.md", "evidence": "every 30 minutes"}]}
+{"id": "q09", "question": "What is the default first mitigation if there was a recent deploy?", "relevant": [{"doc": "acme_incident_runbook.md", "evidence": "roll back that deployment"}]}
+{"id": "q10", "question": "When can we fail over the Atlas Postgres database?", "relevant": [{"doc": "acme_incident_runbook.md", "evidence": "more than 3 minutes"}]}
+{"id": "q11", "question": "When is a post-incident review due?", "relevant": [{"doc": "acme_incident_runbook.md", "evidence": "within 5 business days"}]}
+{"id": "q12", "question": "What is the deadline for submitting expense reports?", "relevant": [{"doc": "acme_expense_policy.md", "evidence": "within 30 days of the purchase date"}]}
+{"id": "q13", "question": "Can I fly business class?", "relevant": [{"doc": "acme_expense_policy.md", "evidence": "business class requires VP approval"}]}
+{"id": "q14", "question": "What is the hotel limit in London?", "relevant": [{"doc": "acme_expense_policy.md", "evidence": "400 USD per night"}]}
+{"id": "q15", "question": "What's the per diem for meals when traveling?", "relevant": [{"doc": "acme_expense_policy.md", "evidence": "85 USD"}]}
+{"id": "q16", "question": "How much can I spend on home office equipment each year?", "relevant": [{"doc": "acme_expense_policy.md", "evidence": "600 USD per employee"}]}
+{"id": "q17", "question": "Which expense reports need finance business partner approval?", "relevant": [{"doc": "acme_expense_policy.md", "evidence": "above 5,000 USD"}]}
+{"id": "q18", "question": "What was total revenue in Q3 2026?", "relevant": [{"doc": "acme_q3_board_report.md", "evidence": "4.62 million USD"}]}
+{"id": "q19", "question": "Why did gross margin improve last quarter?", "relevant": [{"doc": "acme_q3_board_report.md", "evidence": "lower cloud infrastructure costs"}]}
+{"id": "q20", "question": "Which product grew fastest in Q3?", "relevant": [{"doc": "acme_q3_board_report.md", "evidence": "Beacon grew fastest"}]}
+{"id": "q21", "question": "What are the main risks for Q4?", "relevant": [{"doc": "acme_q3_board_report.md", "evidence": "concentration of renewals"}]}
+{"id": "q22", "question": "What is the Q4 revenue forecast?", "relevant": [{"doc": "acme_q3_board_report.md", "evidence": "between 4.9 and 5.1 million"}]}
+{"id": "q23", "question": "What is the salary band for an L5 engineer?", "relevant": [{"doc": "acme_compensation_bands.md", "evidence": "175,000 to 215,000"}]}
+{"id": "q24", "question": "What uptime SLA does Atlas offer?", "relevant": [{"doc": "acme_product_handbook.md", "evidence": "99.95 percent"}]}
+{"id": "q25", "question": "How long does Beacon keep data?", "relevant": [{"doc": "acme_product_handbook.md", "evidence": "25 months"}]}
+{"id": "q26", "question": "What does premium support include?", "relevant": [{"doc": "acme_product_handbook.md", "evidence": "24x7 coverage"}]}
+{"id": "q27", "question": "Which product is used for email and SMS campaigns?", "relevant": [{"doc": "acme_product_handbook.md", "evidence": "email, SMS and in-app messaging"}]}
+{"id": "q28", "question": "Who coordinates the response during an incident?", "relevant": [{"doc": "acme_incident_runbook.md", "evidence": "incident commander (IC) coordinates"}]}
+{"id": "q29", "question": "How should I report a phishing email?", "relevant": [{"doc": "acme_security_policy.md", "evidence": "Report Phish"}]}
+{"id": "q30", "question": "Are personal charges allowed on the corporate card?", "relevant": [{"doc": "acme_expense_policy.md", "evidence": "must not be used for personal purchases"}]}

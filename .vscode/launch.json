@@ -1,0 +1,29 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "API (uvicorn)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["eip.main:create_app", "--factory", "--reload", "--port", "8000"],
+      "envFile": "${workspaceFolder}/.env",
+      "justMyCode": true
+    },
+    {
+      "name": "Seed demo data",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "eip.seed",
+      "envFile": "${workspaceFolder}/.env"
+    },
+    {
+      "name": "Retrieval eval",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "eip.evaluation.run_eval",
+      "args": ["--mode", "retrieval"],
+      "envFile": "${workspaceFolder}/.env"
+    }
+  ]
+}
